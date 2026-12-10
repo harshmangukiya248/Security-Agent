@@ -1,0 +1,5 @@
+{
+  "name": "bc-security",
+  "version": "0.1.0",
+  "description": "BuildCrew security review skills: secure code review, threat modeling, authn/authz, supply chain, IaC, LLM apps, safe dynamic testing, triage and reporting."
+}

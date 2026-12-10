@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "secscout"
+version = "0.1.0"
+description = "Target-agnostic security scanner: profile, scan, triage, report."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.6",
+  "pyyaml>=6.0",
+  "opentelemetry-api>=1.24",
+]
+
+[project.optional-dependencies]
+llm = ["claude-agent-sdk"]
+test = ["pytest>=8", "opentelemetry-sdk>=1.24", "ruff"]
+
+[project.scripts]
+secscout = "secscout.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/secscout"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

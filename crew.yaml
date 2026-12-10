@@ -1,0 +1,42 @@
+# BuildCrew configuration. Secrets never go here (use .env / environment).
+runs_dir: ""            # empty = %LOCALAPPDATA%\buildcrew\runs (outside OneDrive). Worktrees live here too.
+run_max_usd: 25.0       # hard cap for a whole run (all stages, all loops)
+
+dev:
+  model: opus
+  setting_sources: [project]      # lets the Dev agent read the target repo's CLAUDE.md
+  budget: {max_turns: 80, max_usd: 8.0, timeout_s: 3600}
+test:
+  model: sonnet
+  setting_sources: [project]
+  budget: {max_turns: 60, max_usd: 5.0, timeout_s: 2400}
+security:
+  model: sonnet
+  setting_sources: []             # never trust a scanned repo's own Claude settings
+  budget: {max_turns: 30, max_usd: 2.0, timeout_s: 1200}
+  gate_mode: new_only             # new_only = block only on findings introduced by this run; all = block on any
+  fail_on: [Critical, High]
+  policy_path: null               # secscout policy.yaml (suppressions need owner + reason + expiry)
+  url: null                       # dynamic scan target; localhost only unless allow_hosts says otherwise
+  allow_hosts: [localhost, 127.0.0.1, "::1"]
+  llm: true                       # LLM triage + threat modelling inside secscout (read-only)
+  online: true                    # allow OSV advisory lookups
+
+retries:
+  build: 2             # Dev -> build gate failures sent back to Dev
+  test_to_dev: 3       # failing tests sent back to Dev
+  security_to_dev: 2   # new Critical/High findings sent back to Dev (then re-test, re-scan)
+
+gates:
+  verify_commands: []    # empty = auto-detect (package.json typecheck/lint, ruff, compileall)
+  test_command: null     # empty = auto-detect (npm test / pytest); re-run independently by the orchestrator
+  command_timeout_s: 900
+  setup_commands: []     # empty = auto-detect (npm ci / pnpm / yarn install in the fresh worktree)
+
+tracing:
+  enabled: true
+  service_name: buildcrew
+  environment: development
+  max_attr_chars: 8000
+
+sandbox: false           # Claude Code sandbox: macOS/Linux/WSL only; leave false on native Windows

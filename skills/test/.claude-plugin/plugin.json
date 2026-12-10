@@ -1,0 +1,5 @@
+{
+  "name": "bc-test",
+  "version": "0.1.0",
+  "description": "BuildCrew Test agent skills: risk-based planning, automated and manual testing, flakiness analysis, bug reporting."
+}
